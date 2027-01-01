@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['www/**', '.github/workflows/build-apk.yml']
+    paths: ['.github/workflows/build-apk.yml', 'capacitor.config.json']
 
 permissions:
   contents: write
@@ -12,34 +12,58 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+      - name: Signing key
+        env:
+          KEY: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEY" ]; then echo "$KEY" | base64 -d > ~/.android/debug.keystore; else echo "No saved key: this APK cannot be installed over an older one"; fi
       - name: Build
         run: |
-          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 @capacitor/filesystem@6 @capacitor/share@6 @capgo/capacitor-updater@6
+          bash build.sh dist 1
           npx cap add android
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
           for dir in android/app/src/main/res/mipmap-*; do
             cp www/icon-512.png "$dir/ic_launcher.png"
             cp www/icon-512.png "$dir/ic_launcher_round.png"
           done
-          npx cap sync android
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
-          cp app/build/outputs/apk/debug/app-debug.apk ../GymPlan.apk
-      - uses: actions/upload-artifact@v4
+          sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"4.${{ github.run_number }}\"/" android/app/build.gradle
+          chmod +x android/gradlew
+          npx cap sync android && (cd android && ./gradlew assembleDebug -q) && cp android/app/build/outputs/apk/debug/app-debug.apk test.apk
+          rm -rf dist && bash build.sh dist
+          npx cap sync android && (cd android && ./gradlew assembleDebug -q) && cp android/app/build/outputs/apk/debug/app-debug.apk GymPlan.apk
+          ls -la *.apk
+      - name: Allow the emulator to run fast
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Test on an emulated phone
+        uses: reactivecircus/android-emulator-runner@v2
         with:
-          name: GymPlan-APK
-          path: GymPlan.apk
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: adb install test.apk && node test-android.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-pictures
+          path: '*.png'
       - name: Put it on the releases page
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Gym Plan for Android" --notes "Download GymPlan.apk and open it on your phone."
+          gh release view apk >/dev/null 2>&1 || gh release create apk --title "Gym Plan for Android" --notes "Download GymPlan.apk and open it on your phone. It updates itself after that."
           gh release upload apk GymPlan.apk --clobber

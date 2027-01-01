@@ -26,6 +26,7 @@ const T = {
   thisWeek: ['This week', 'هذا الأسبوع'], total: ['Workouts logged', 'تمارين مسجلة'], calendar: ['Calendar', 'التقويم'], calDone: ['Done', 'تم'], calPlan: ['Planned', 'مخطط'], cmpAll: ['Weight comparison', 'مقارنة الأوزان'], log: ['Workout log', 'سجل التمارين'], noLog: ['Finish your first workout and it shows up here.', 'خلّص أول تمرين ويظهر هنا.'], del: ['Delete this workout', 'حذف هذا التمرين'], delQ: ['Delete this workout and its numbers?', 'حذف هذا التمرين وأرقامه؟'], earlier: ['earlier', 'سابقاً'],
   settings: ['Settings', 'الإعدادات'], language: ['Language', 'اللغة'], unit: ['Weight unit', 'وحدة الوزن'], plan: ['Number of sets', 'عدد الجولات'], pAuto: ['By date', 'حسب التاريخ'], pLight: ['Light', 'خفيف'], pFull: ['Full', 'كامل'], backup: ['Backup', 'النسخ الاحتياطي'], backupText: ['Everything is saved on this device only. Keep a copy before you change phones.', 'كل شيء محفوظ على هذا الجهاز فقط. احفظ نسخة قبل ما تغير جهازك.'], exportB: ['Save a copy', 'حفظ نسخة'], importB: ['Restore a copy', 'استرجاع نسخة'], importQ: ['Replace what is on this device with this copy?', 'استبدال الموجود على الجهاز بهذه النسخة؟'],
   offline: ['3D offline', '3D بدون إنترنت'], offReady: ['All 27 exercises are saved on this device.', 'كل التمارين الـ 27 محفوظة على الجهاز.'], offBusy: ['Saving for offline use: {n}%', 'جاري الحفظ للعمل بدون إنترنت: {n}%'], offGet: ['Save all 3D for offline use (21 MB)', 'حفظ كل 3D للعمل بدون إنترنت (21 MB)'], offFail: ['Could not save everything. Check your connection and try again.', 'ما انحفظ كل شيء. تأكد من الاتصال وحاول مرة ثانية.'],
+  version: ['App version', 'إصدار التطبيق'], updCheck: ['Check for updates', 'ابحث عن تحديث'], updNone: ['You have the latest version.', 'عندك آخر إصدار.'], updGet: ['Downloading the new version…', 'جاري تنزيل الإصدار الجديد…'], updReady: ['The new version is ready.', 'الإصدار الجديد جاهز.'], updNow: ['Update now', 'حدّث الآن'], updFail: ['Could not check. Connect to the internet and try again.', 'تعذر البحث. اتصل بالإنترنت وحاول مرة ثانية.'],
   close: ['Close', 'إغلاق'], doneTitle: ['Workout saved', 'تم حفظ التمرين'], up: ['Went up', 'زاد'], down: ['Went down', 'نزل'], eq: ['Same', 'نفسه'], newx: ['First time', 'أول مرة'], nextW: ['Next workout', 'التمرين القادم'], back: ['This workout again', 'نفس التمرين مرة ثانية'], undo: ['Undo', 'تراجع'], cont: ['Continue', 'متابعة'], undone: ['Workout reopened', 'رجع التمرين مفتوح'],
   timeUp: ['Rest is over', 'انتهت الراحة'], saved: ['Saved', 'تم الحفظ'], badFile: ['This file is not a gym plan backup.', 'هذا الملف ليس نسخة من التطبيق.'], saveFail: ['Could not save on this device. Storage may be full.', 'تعذر الحفظ على الجهاز. يمكن المساحة ممتلئة.'], autoSaved: ['{w} from {d} was saved for you.', 'انحفظ تمرين {w} ليوم {d} تلقائياً.'], install: ['Install', 'تثبيت'], minutes: ['min', 'دقيقة']
 };
@@ -322,7 +323,8 @@ const seg = (act, now, o) => `<div class="seg" role="group">${o.map(([v, l]) => 
 const settingsHtml = () => `<header class="sheet-head"><h2>${t('settings')}</h2><button class="round" data-act="close" aria-label="${t('close')}">${icon('x')}</button></header>
   <h3 class="block">${t('language')}</h3>${seg('lang', state.lang, [['ar', 'العربية'], ['en', 'English']])}<h3 class="block">${t('unit')}</h3>${seg('unit', state.unit, [['kg', t('kg')], ['lb', t('lb')]])}<h3 class="block">${t('plan')}</h3>${seg('mode', state.mode, [['auto', t('pAuto')], ['light', t('pLight')], ['full', t('pFull')]])}
   ${canStore() ? `<h3 class="block">${t('offline')}</h3><p class="small" id="off"></p>` : ''}
-  <h3 class="block">${t('backup')}</h3><p class="small muted">${t('backupText')}</p><div class="row"><button class="btn ghost" data-act="export">${t('exportB')}</button><label class="btn ghost">${t('importB')}<input type="file" accept="application/json,.json" data-in="import" hidden/></label></div>`;
+  <h3 class="block">${t('backup')}</h3><p class="small muted">${t('backupText')}</p><div class="row"><button class="btn ghost" data-act="export">${t('exportB')}</button><label class="btn ghost">${t('importB')}<input type="file" accept="application/json,.json" data-in="import" hidden/></label></div>
+  <h3 class="block">${t('version')}</h3><p class="small muted">${BUILD ? ltr(new Date(BUILD * 1000).toISOString().slice(0, 16).replace('T', ' ')) : 'dev'}</p><div id="upd">${updHtml()}</div>`;
 const timerHtml = () => `<header class="sheet-head"><h2>${t('timer')}</h2><button class="round" data-act="close" aria-label="${t('close')}">${icon('x')}</button></header><p class="small muted">${t('rules')}</p><div class="times">${[20, 30, 40, 60, 90, 120, 150, 180, 300].map(s => `<button class="btn ghost" data-act="t" data-s="${s}" data-l="${s < 60 ? 'hold' : s === 300 ? 'warmup' : 'timer'}">${s < 60 ? s + ' ' + t('sec') : ltr(`${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)}</button>`).join('')}</div>`;
 function doneHtml({ count, cmp, due }, key) {
   const nx = agenda().find(x => !x.d.rest); return `<header class="sheet-head"><h2>${t('doneTitle')}</h2><button class="round" data-act="close" aria-label="${t('close')}">${icon('x')}</button></header><p>${nameOf(dayOf(key))}: ${nSets(count)}</p>${cmp.map(c => `<p class="cmp-line"><span>${EXERCISES[c.id][state.lang]}</span><span><b>${topText(c.id, c.now)}</b> ${c.d ? chip(c.d) : `<span class="small muted">${t('newx')}</span>`}</span></p>`).join('')}
@@ -370,6 +372,7 @@ const ACT = {
   unit: e => { if (e.v === state.unit) return; const k = e.v === 'lb' ? LB : 1 / LB; for (const d of Object.values(state.draft)) for (const rows of Object.values(d.sets)) for (const r of rows) if (num(r.w) != null) r.w = String(Math.round(num(r.w) * k * 10) / 10); state.unit = e.v; save(); render(); openSheet(settingsHtml()); offline(); },
   tAdd: e => { if (clock.paused) clock.left = Math.max(5000, clock.left + e.n * 1000); else clock.end = Math.max(Date.now() + 5000, clock.end + e.n * 1000); tick(); }, tPause: () => { if (clock.paused) clock.end = Date.now() + clock.left; else clock.left = Math.max(0, clock.end - Date.now()); clock.paused = !clock.paused; tick(); }, tStop: () => { clearInterval(clock.id); $('#timer').hidden = true; },
   export: async () => { const name = `gym-plan-${today()}.json`; if (window.Capacitor?.nativePromise) { try { const q = await Capacitor.nativePromise('Filesystem', 'writeFile', { path: name, data: JSON.stringify(state), directory: 'CACHE', encoding: 'utf8' }); await Capacitor.nativePromise('Share', 'share', { title: name, files: [q.uri] }); } catch (x) { if (!/cancel/i.test(x?.message || '')) toast(t('saveFail')); } return; } const f = new File([JSON.stringify(state)], name, { type: 'application/json' }); try { if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (x) { if (x.name === 'AbortError') return; } const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); },
+  updCheck: () => checkUpdate(true), updNow: () => applyUpdate(),
   install: async () => { await prompt_?.prompt(); prompt_ = null; $('#installBtn').hidden = true; }, offline: () => offline(true),
   url: async e => { const u = webUrl($('#mUrl').value.trim()); if (!u) { $('#mUrl').focus(); return; } await setMedia(+e.id, { id: +e.id, url: u.href }); }, unmedia: async e => { const id = +e.id; await store('readwrite', s => s.delete(id)); if (media[id]?.src.startsWith('blob:')) URL.revokeObjectURL(media[id].src); delete media[id]; render(); openSheet(exSheet(id), id); }
 };
@@ -393,6 +396,29 @@ addEventListener('popstate', shut);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (clock.id && !$('#timer').hidden) tick(); wakeUp(); keepAwake(); } stage(); });
 function wakeUp() { if (seenDay === today()) return; seenDay = today(); const m = sweep(); pick = openEx = null; render(); if (m) toast(m); }
 setInterval(wakeUp, 60000);
+
+// ───────── Updates ─────────
+const BUILD = Number('__BUILD__') || 0, SITE = 'https://uv2x.github.io/gym-plan/', native = (m, o = {}) => window.Capacitor.nativePromise('CapacitorUpdater', m, o);
+const upd = { state: '', next: null, last: 0, busy: false };
+function updHtml() { const m = { none: 'updNone', get: 'updGet', ready: 'updReady', fail: 'updFail' }[upd.state]; return `${m ? `<p class="small">${t(m)}</p>` : ''}${upd.state === 'get' ? '' : `<button class="btn ghost" data-act="${upd.state === 'ready' ? 'updNow' : 'updCheck'}">${t(upd.state === 'ready' ? 'updNow' : 'updCheck')}</button>`}`; }
+function updSay(s) { upd.state = s; const el = $('#upd'); if (el) el.innerHTML = updHtml(); }
+/** Looks for a newer version on the site. In the Android app it is downloaded whole and used from the next start. */
+async function checkUpdate(asked) {
+  if (!BUILD || upd.busy || upd.state === 'ready' || !asked && Date.now() - upd.last < 36e5) return; upd.busy = true; upd.last = Date.now();
+  try {
+    const v = await (await fetch(`${window.Capacitor ? SITE : './'}version.json?${Date.now()}`, { cache: 'no-store' })).json(); if (!(v.build > BUILD)) { updSay('none'); return; } updSay('get');
+    if (window.Capacitor) {
+      const have = (await native('list')).bundles.find(b => b.version === String(v.build) && (b.status === 'success' || b.status === 'pending'));
+      const b = have || await native('download', { version: String(v.build), url: `${SITE}app-${v.build}.zip` }); await native('next', { id: b.id }); upd.next = b.id;
+    } else {
+      const c = await caches.open('gym-plan-shell-v3'), got = await Promise.all((await c.keys()).map(async q => [q, await fetch(q.url, { cache: 'reload' })])); if (got.some(g => !g[1].ok)) throw 0; await Promise.all(got.map(g => c.put(...g)));
+    }
+    updSay('ready');
+  } catch { updSay('fail'); } finally { upd.busy = false; }
+}
+function applyUpdate() { save(); if (upd.next) native('set', { id: upd.next }).catch(() => updSay('fail')); else location.reload(); }
+if (window.Capacitor?.nativePromise) native('notifyAppReady').catch(() => { });
+setTimeout(checkUpdate, 4000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
 
 // ───────── Install and offline ─────────
 let prompt_; addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; $('#installBtn').hidden = false; });
