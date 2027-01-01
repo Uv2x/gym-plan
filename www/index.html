@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b111c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Gym Plan" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <link rel="stylesheet" href="./app.css" />
+  <title>Gym Plan</title>
+</head>
+<body>
+  <header class="top">
+    <img src="./icon-192.png" alt="" width="34" height="34" />
+    <h1 id="brand"></h1>
+    <button class="pill good" id="installBtn" data-act="install" hidden></button>
+    <button class="pill" id="langBtn" data-act="flip"></button>
+    <button class="round" id="timeBtn" data-act="timer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg></button>
+    <button class="round" id="setBtn" data-act="settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+  </header>
+  <main id="root"></main>
+  <div class="timer" id="timer" hidden>
+    <div><b id="tClock" dir="ltr">0:00</b><span id="tLabel"></span></div>
+    <button data-act="tAdd" data-n="-15" dir="ltr">-15</button><button data-act="tAdd" data-n="15" dir="ltr">+15</button><button data-act="tPause" id="tPause"></button>
+    <button data-act="tStop" aria-label="✕">✕</button>
+  </div>
+  <nav id="nav"></nav>
+  <div class="sheet-wrap" id="sheet"><div class="sheet" role="dialog" aria-modal="true"></div></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
