@@ -408,13 +408,13 @@ async function checkUpdate(asked) {
   try {
     const v = await (await fetch(`${window.Capacitor ? SITE : './'}version.json?${Date.now()}`, { cache: 'no-store' })).json(); if (!(v.build > BUILD)) { updSay('none'); return; } updSay('get');
     if (window.Capacitor) {
-      const have = (await native('list')).bundles.find(b => b.version === String(v.build) && (b.status === 'success' || b.status === 'pending'));
-      const b = have || await native('download', { version: String(v.build), url: `${SITE}app-${v.build}.zip` }); await native('next', { id: b.id }); upd.next = b.id;
+      const have = (await native('list')).bundles.find(b => b.version === `4.0.${v.build}` && (b.status === 'success' || b.status === 'pending'));
+      const b = have || await native('download', { version: `4.0.${v.build}`, url: `${SITE}app-${v.build}.zip` }); await native('next', { id: b.id }); upd.next = b.id;
     } else {
       const c = await caches.open('gym-plan-shell-v3'), got = await Promise.all((await c.keys()).map(async q => [q, await fetch(q.url, { cache: 'reload' })])); if (got.some(g => !g[1].ok)) throw 0; await Promise.all(got.map(g => c.put(...g)));
     }
     updSay('ready');
-  } catch { updSay('fail'); } finally { upd.busy = false; }
+  } catch (x) { upd.err = String(x?.message || x); upd.last = Date.now() - 33e5; updSay('fail'); } finally { upd.busy = false; }
 }
 function applyUpdate() { save(); if (upd.next) native('set', { id: upd.next }).catch(() => updSay('fail')); else location.reload(); }
 if (window.Capacitor?.nativePromise) native('notifyAppReady').catch(() => { });
