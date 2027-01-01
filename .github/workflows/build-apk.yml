@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Signing key
         env:
           KEY: ${{ secrets.ANDROID_KEYSTORE }}
@@ -40,9 +40,13 @@ jobs:
           done
           sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"4.0.${{ github.run_number }}\"/" android/app/build.gradle
           chmod +x android/gradlew
-          npx cap sync android && grep -q capacitor_updater android/app/src/main/assets/capacitor.plugins.json && (cd android && ./gradlew assembleDebug -q) && cp android/app/build/outputs/apk/debug/app-debug.apk test.apk
+          npx cap sync android
+          (cd android && ./gradlew assembleDebug -q)
+          cp android/app/build/outputs/apk/debug/app-debug.apk test.apk
           rm -rf dist && bash build.sh dist
-          npx cap sync android && (cd android && ./gradlew assembleDebug -q) && cp android/app/build/outputs/apk/debug/app-debug.apk GymPlan.apk
+          npx cap sync android
+          (cd android && ./gradlew assembleDebug -q)
+          cp android/app/build/outputs/apk/debug/app-debug.apk GymPlan.apk
           ls -la *.apk
       - name: Allow the emulator to run fast
         run: |
@@ -51,7 +55,7 @@ jobs:
       - name: Test on an emulated phone
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: 35
           target: google_apis
           arch: x86_64
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim

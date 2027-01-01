@@ -2,8 +2,17 @@
   "appId": "com.uv2x.gymplan",
   "appName": "Gym Plan",
   "webDir": "dist",
-  "android": { "backgroundColor": "#0b111c" },
+  "android": {
+    "backgroundColor": "#0b111c",
+    "adjustMarginsForEdgeToEdge": "auto"
+  },
   "plugins": {
-    "CapacitorUpdater": { "autoUpdate": false, "updateUrl": "", "statsUrl": "", "channelUrl": "" }
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "updateUrl": "",
+      "statsUrl": "",
+      "channelUrl": "",
+      "shakeMenu": false
+    }
   }
 }
